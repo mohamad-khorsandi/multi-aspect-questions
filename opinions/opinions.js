@@ -44,6 +44,8 @@ groups.forEach(group => {
   list.className = 'accordion-list';
   group.questions.forEach((question, localIndex) => {
     const id = questionIndex++;
+    const entry = document.createElement('div');
+    entry.className = 'opinion-entry';
     const details = document.createElement('details');
     details.className = 'opinion-accordion';
     const summary = document.createElement('summary');
@@ -53,7 +55,38 @@ groups.forEach(group => {
     cards.className = 'opinion-cards';
     (opinionData[id] || []).forEach((opinion, index) => cards.append(makeOpinionCard(opinion, index)));
     details.append(summary, cards);
-    list.append(details);
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'question-copy';
+    copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg><span>کپی</span>';
+    copy.setAttribute('aria-label', `کپی پرسش ${formatNumber(localIndex + 1)}`);
+    copy.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(question);
+        } else {
+          const field = document.createElement('textarea');
+          field.value = question;
+          field.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+          document.body.append(field);
+          field.select();
+          const copied = document.execCommand('copy');
+          field.remove();
+          if (!copied) throw new Error('Copy failed');
+        }
+        copy.querySelector('span').textContent = 'کپی شد';
+        copy.classList.add('copied');
+        setTimeout(() => {
+          copy.querySelector('span').textContent = 'کپی';
+          copy.classList.remove('copied');
+        }, 1800);
+      } catch (_) {
+        copy.querySelector('span').textContent = 'نشد';
+        setTimeout(() => { copy.querySelector('span').textContent = 'کپی'; }, 1800);
+      }
+    });
+    entry.append(copy, details);
+    list.append(entry);
   });
   section.append(list);
   target.append(section);
